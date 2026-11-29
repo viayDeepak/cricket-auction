@@ -1210,7 +1210,8 @@ function aiValue(tid, p, ts, c, key, remLots){
   const splurge = 0.78 + rng(hash(S.state.gen + tid + "s"))() * 0.6;   /* some teams go big on stars */
   const capM = (p.ov >= 88 ? 3.5 : p.ov >= 82 ? 2.4 : p.ov >= 75 ? 1.6 : 1.15) * (p.ov >= 82 ? splurge : 1);
   const reserve = Math.max(0, size - ts.n - 1) * 45;   /* keep ~₹45 L for every slot still to fill */
-  v = Math.min(v, Math.max(perSlot * capM, p.bpL), maxAllowed(ts, c), Math.max(p.bpL, ts.purse - reserve));
+  /* no single player above ~23% of the purse (₹27.6 cr of ₹120 cr, around the real IPL record) */
+  v = Math.min(v, Math.max(perSlot * capM, p.bpL), maxAllowed(ts, c), Math.max(p.bpL, ts.purse - reserve), Math.max(p.bpL, c.purse * 0.23));
   return Math.floor(v / 5) * 5;
 }
 function aiVals(key, p, ts, c){
