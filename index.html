@@ -2335,11 +2335,11 @@ async function joinRoom(codeIn, quiet){
     await fbInit();
     const s = await ENV.fdb.ref(`rooms/${code}/meta`).once("value"), meta = fbDec(s.val());
     if (!meta){ roomMsg(`There's no room ${code}. Check the code with your friend.`, true); return false; }
-    enterRoom(code, meta); return true;
+    enterRoom(code, meta, !!quiet); return true;
   } catch (e){ roomMsg("Couldn't reach the multiplayer server: " + (e.message || e), true); return false; }
   finally { clearTimeout(slow); roomBusy = false; }
 }
-function enterRoom(code, meta){
+function enterRoom(code, meta, rejoin){
   ENV.roomMeta = meta; S.roomUI = null;
   try { history.replaceState(null, "", "#" + code); } catch (e){}
   setMode("multi", code);
@@ -2349,7 +2349,7 @@ function enterRoom(code, meta){
   const h = s => { if (!s.val()) return; quietly(() => me.onDisconnect().remove()); quietly(() => me.set(fbEnc({name:S.myName || "Player", at:Date.now()}))); };
   conn.on("value", h);
   ENV.presence = {me, conn, h};
-  toast(meta.host === ENV.uid ? `Room ${code} is ready. Share the invite link with your friends.` : `You joined room ${code}`, "good");
+  toast(rejoin ? `You're back in room ${code}` : meta.host === ENV.uid ? `Room ${code} is ready. Share the invite link with your friends.` : `You joined room ${code}`, "good");
 }
 const quietly = f => { try { Promise.resolve(f()).catch(() => {}); } catch (e){} };
 function stopPresence(){
