@@ -89,6 +89,8 @@ input,select{font-family:inherit;font-size:inherit;color:inherit}
 .mode.live{background:#07341f;color:var(--green);border:1px solid #13643c}
 .mode.watch{background:#1d2a4f;color:var(--cyan);border:1px solid #33508f}
 .mode.conn{background:#1d2a4f;color:var(--dim);border:1px solid #33508f}
+.musicbtn{cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:5px;background:#1d2a4f;color:var(--dim);border:1px solid #33508f;white-space:nowrap}
+.musicbtn.on{background:#3a1240;color:#ff9ad5;border-color:#7a2a6e;box-shadow:0 0 10px rgba(255,80,180,.35)}
 
 /* ---------- game panels ---------- */
 .gp{position:relative;border-radius:10px;padding:0 0 10px;overflow:hidden;
@@ -493,6 +495,36 @@ html,body{overflow-x:hidden}
 .rb-code{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.08em;color:var(--gold);line-height:1}
 .rb-l .muted{font-size:12.5px}
 .rb-a{display:flex;gap:7px;flex-wrap:wrap}
+/* playing XI picker and match-by-match season */
+.xi{max-width:1100px;margin:0 auto 12px}
+.xi-counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.xi-c{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.xi-c.ok{color:var(--green);border-color:rgba(37,212,126,.45);background:rgba(37,212,126,.08)}
+.xi-c.bad{color:#ffb4b4;border-color:rgba(255,65,65,.45);background:rgba(255,65,65,.08)}
+.xi-ok{color:var(--green);font-size:13px;margin:0 0 8px}
+.xi-bad{color:#ffb4b4;font-size:13px;margin:0 0 8px}
+.xi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:6px}
+.xi-p{display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto 26px;align-items:center;gap:7px;padding:7px 9px;border-radius:9px;
+  background:#0b1c46;border:1px solid rgba(120,160,255,.18);color:#dbe6ff;text-align:left;font-size:13px}
+.xi-p:hover{border-color:rgba(255,207,51,.45)}
+.xi-p .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.xi-p .st{display:flex;gap:5px}.xi-p .st em{font-style:normal;font-size:10px;color:var(--dim);white-space:nowrap}
+.xi-p b{color:#fff;text-align:right}
+.xi-p .ck{width:20px;height:20px;border-radius:50%;border:2px solid #5a6f9e;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#06133a}
+.xi-p.in{background:linear-gradient(90deg,rgba(255,207,51,.18),rgba(255,207,51,.05));border-color:rgba(255,207,51,.6)}
+.xi-p.in .ck{background:var(--gold);border-color:var(--gold)}
+.nextm,.lastm{max-width:1100px;margin:0 auto 12px}
+.nm-body{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;padding:12px}
+.nm-side{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.nm-side b{font-size:15px;color:#fff}
+.nm-side .muted{font-size:12px}
+.nm-vs{font-family:var(--disp);font-weight:800;font-style:italic;font-size:34px;color:var(--gold);align-self:center}
+.xi-ol{margin:6px 0 0;padding-left:22px;text-align:left;font-size:12.5px;color:#dbe6ff;line-height:1.55}
+.lm-body{padding:10px 14px;display:flex;flex-direction:column;gap:4px;color:#dbe6ff}
+.lm-body p{margin:4px 0 0}
+.lm-body > div{display:flex;align-items:center;gap:8px}
+.lastm.won{border-color:rgba(37,212,126,.65)}.lastm.lost{border-color:rgba(255,65,65,.55)}
+@media (max-width:640px){.nm-body{grid-template-columns:1fr}.nm-vs{text-align:center}.xi-grid{grid-template-columns:1fr}}
 .rb-auc{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid rgba(120,160,255,.14);font-size:13px}
 .gp-b.auc .bidbtn{width:100%}
 a.gbtn{text-decoration:none;display:inline-block}
@@ -549,7 +581,7 @@ a.gbtn{text-decoration:none;display:inline-block}
     <button class="tab" role="tab" data-v="analyser"><span>Analyser</span></button>
     <button class="tab" role="tab" data-v="season"><span>Season</span></button>
   </nav>
-  <div class="who"><button class="mode conn" id="modeFlag" data-act="modes" title="Change mode">Loading</button></div>
+  <div class="who"><button class="musicbtn" id="musicBtn" data-act="music" aria-pressed="false" title="Background music">♪ Music off</button><button class="mode conn" id="modeFlag" data-act="modes" title="Change mode">Loading</button></div>
 </div></header>
 
 <main class="wrap">
@@ -645,8 +677,9 @@ a.gbtn{text-decoration:none;display:inline-block}
         <li>Unsold players come back in a second round. Any team still short of the minimum squad is topped up with ₹30 lakh signings.</li>
       </ul>
       <h3>After the auction</h3>
-      <p>The analyser ranks all ten squads, picks each team's best XI and runs head-to-head matchups. Then the season simulator plays every league match and the playoffs,
-        with a points table, net run rate, orange and purple caps and player-of-the-match awards.</p>
+      <p>Each owner picks a playing XI from his squad: up to four overseas players, a wicketkeeper and at least five bowlers. The host then plays the season match by match,
+        and owners can change their XI before any match. Every team plays every other team twice, the top four go to the playoffs, and there is a points table with net run rate,
+        orange and purple caps and player-of-the-match awards. The analyser ranks all ten squads and runs head-to-head matchups. Background music can be switched on from the top bar.</p>
       <h3>Questions</h3>
       <p><b>Is it free?</b> Yes. There's nothing to sign up for or download, and it works on phones and laptops.</p>
       <p><b>Are the numbers real player statistics?</b> No. Each player has a game rating based on their recent IPL form, made for this game.</p>
@@ -807,8 +840,8 @@ function topAvg(list, key, n, floor){
   while (v.length < n) v.push(floor);
   return sum(v) / n;
 }
-function teamMetrics(ids){
-  const xi = bestXI(ids);
+function teamMetrics(ids, xiPick){
+  const xi = xiPick && xiPick.length ? xiPick : bestXI(ids);   /* a chosen playing XI, or the best XI */
   const bats = xi.map(p => p.bat).sort((a, b) => b - a).slice(0, 7);
   while (bats.length < 7) bats.push(28);
   const bw = [1, 1, .96, .92, .86, .72, .56];
@@ -1055,7 +1088,7 @@ function setMode(m, code){
   Object.assign(S, {state:null, lotDoc:null, lotFast:null, myLot:null, logDoc:null, myLog:null, owners:{}, intents:{}, cmd:null, cmdSeen:null,
     seasonDoc:null, mySeason:null, driver:false, leaseAt:0, aiThink:null, aiCache:{}, finalizing:null, seenIntent:{}, cardPid:null,
     loaded:false, cfgSynced:false, pending:null, choosing:false, lastTick:0, gapUntil:0, stampSeen:undefined, retains:{}, rtmSent:null, rtmBoxKey:null,
-    roomCode:null, online:{}, peers:0, fbDc:false, auc:null, call:null, callSeen:null, aucSent:null});
+    roomCode:null, online:{}, peers:0, fbDc:false, auc:null, call:null, callSeen:null, aucSent:null, xis:{}});
   VAL = null; bidQ.length = 0;
   if (m === "multi" && !ENV.db){
     B = FirebaseBackend(ENV.fdb, code); S.uid = ENV.uid; S.isHost = !!(ENV.roomMeta && ENV.roomMeta.host === ENV.uid);
@@ -1087,6 +1120,7 @@ function subscribe(){
   add(B.watchCol("owners", m => { S.owners = m || {}; changed("owners"); resolveNames(); }));
   add(B.watchCol("intents", m => { S.intents = m || {}; onIntents(); }));
   add(B.watchCol("retain", m => { S.retains = m || {}; changed("retain"); }));
+  add(B.watchCol("xi", m => { S.xis = m || {}; changed("xi"); }));
   if (B.kind === "firebase") add(B.watchCol("online", m => { S.online = m || {}; S.peers = Object.keys(S.online).length; changed("online"); }));
 }
 async function resolveNames(){
@@ -1444,7 +1478,7 @@ function readCfg(){
   const size = auctionPool(c).length;
   c.max = Math.min(c.max, Math.floor(size * 0.92 / TIDS.length));
   if (c.min > c.max - 1) c.min = Math.max(11, c.max - 2);
-  c.os = Math.min(c.os, c.max - 7);
+  c.os = Math.min(c.os, c.max - 7, c.min - 7);   /* any squad at the minimum size still has 7 Indians for the XI */
   return c;
 }
 let draftT = null;
@@ -2495,6 +2529,275 @@ function updateAucBtn(){
   if (m){ m.disabled = dis; m.innerHTML = `<span>${esc(a.label)}</span>`; }
 }
 
+/* ================= PLAYING XI + MATCH-BY-MATCH SEASON =================
+   After the auction every team owner picks a playing XI from his squad (Season tab). The host then
+   starts the season and plays it match by match; owners can change their XI before any match.
+   Teams without a valid XI (and computer teams) play their best XI. */
+const canBowl = p => p.bowl >= 50;
+/* how many can play: 11, unless the squad itself is too small (or short of Indians) */
+function xiNeed(tid){
+  const sq = teamState()[tid].ids.map(id => P[id]).filter(Boolean), os = sq.filter(p => p.os).length;
+  return {n:Math.min(11, sq.length - os + Math.min(4, os)), wk:Math.min(1, sq.filter(p => p.r === "WK").length), bw:Math.min(5, sq.filter(canBowl).length)};
+}
+function xiCheck(ps, need){
+  need = need || {n:11, wk:1, bw:5};
+  const os = ps.filter(p => p.os).length, wk = ps.filter(p => p.r === "WK").length, bw = ps.filter(canBowl).length, errs = [];
+  if (ps.length !== need.n) errs.push(`Pick ${need.n} players (${ps.length} picked)`);
+  if (os > 4) errs.push(`Only 4 overseas players can play (${os} picked)`);
+  if (wk < need.wk) errs.push("Pick a wicketkeeper");
+  if (bw < need.bw) errs.push(`Pick at least ${need.bw} bowlers (${bw} picked)`);
+  return {ok:!errs.length, errs, os, wk, bw, n:ps.length, need};
+}
+function savedXI(tid){
+  const d = S.xis && S.xis[tid];
+  if (!d || d.gen !== gen() || !Array.isArray(d.ids)) return null;
+  const squad = new Set(teamState()[tid].ids);
+  return d.ids.filter(id => squad.has(id) && P[id]);
+}
+function chosenXI(tid){
+  const ids = savedXI(tid); if (!ids) return null;
+  const ps = ids.map(id => P[id]);
+  return xiCheck(ps, xiNeed(tid)).ok ? ps : null;
+}
+function xiFor(tid){ return chosenXI(tid) || bestXI(teamState()[tid].ids); }
+function editXI(tid){ return savedXI(tid) || bestXI(teamState()[tid].ids).map(p => p.id); }
+function saveXI(tid, ids){
+  if (!tid || myTeam() !== tid) return;
+  const d = {gen:gen(), ids:ids.slice(0, 11), at:now(), by:S.uid};
+  S.xis = {...(S.xis || {}), [tid]:d};
+  B.set("xi/" + tid, d);
+  changed("xi");
+}
+function toggleXI(id){
+  const tid = myTeam(); if (!tid) return;
+  const ids = editXI(tid).slice(), i = ids.indexOf(id);
+  if (i >= 0) ids.splice(i, 1);
+  else {
+    if (ids.length >= xiNeed(tid).n){ toast(`Your XI already has ${xiNeed(tid).n} players. Take someone out first`); return; }
+    if (P[id].os && ids.filter(x => P[x].os).length >= 4){ toast("Only 4 overseas players can play. Take one out first"); return; }
+    ids.push(id);
+  }
+  saveXI(tid, ids);
+}
+function autoXI(){ const tid = myTeam(); if (!tid) return; saveXI(tid, bestXI(teamState()[tid].ids).map(p => p.id)); toast("Best XI picked", "good"); }
+
+/* ---------- season state ---------- */
+function tableFrom(matches){
+  const tab = {}; TIDS.forEach(t => tab[t] = {t, p:0, w:0, l:0, pts:0, rf:0, bf:0, ra:0, bb:0, form:[]});
+  const add = (bat, runs, wk, balls, bowl) => { const b = wk >= 10 ? 120 : balls; tab[bat].rf += runs; tab[bat].bf += b; tab[bowl].ra += runs; tab[bowl].bb += b; };
+  for (const m of matches){
+    const [, h, a, f, r1, w1, s, r2, w2, b2, win] = m;
+    add(f, r1, w1, 120, s); add(s, r2, w2, b2, f);
+    for (const t of [h, a]){ const x = tab[t]; x.p++; if (win === t){ x.w++; x.pts += 2; x.form.push("W"); } else { x.l++; x.form.push("L"); } }
+  }
+  return Object.values(tab).map(x => ({t:x.t, p:x.p, w:x.w, l:x.l, pts:x.pts,
+    nrr:x.bf && x.bb ? +((x.rf / (x.bf / 6)) - (x.ra / (x.bb / 6))).toFixed(3) : 0, form:x.form.slice(-5).join("")}))
+    .sort((a, b) => b.pts - a.pts || b.nrr - a.nrr);
+}
+function awardsFrom(agg){
+  const top = (obj, n) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id, v]) => [id, agg.team[id], v]);
+  const mvp = {}; for (const id in agg.runs) mvp[id] = agg.runs[id]; for (const id in agg.wk) mvp[id] = (mvp[id] || 0) + 22 * agg.wk[id];
+  return {orange:top(agg.runs, 5), purple:top(agg.wk, 5), mvp:top(mvp, 5), pom:top(agg.pom, 1)};
+}
+const isLiveSeason = res => !!res && Array.isArray(res.fx);
+function seasonNew(){
+  const seed = (Math.random() * 1e9) >>> 0;
+  return {gen:gen(), seed, fx:fixtures(TIDS, rng(seed)), matches:[], po:{}, agg:{runs:{}, wk:{}, pom:{}, team:{}},
+          table:tableFrom([]), awards:awardsFrom({runs:{}, wk:{}, pom:{}, team:{}}), at:now()};
+}
+const loserOf = row => row[10] === row[3] ? row[6] : row[3];
+function nextFixture(res){
+  if (!isLiveSeason(res) || res.champ) return null;
+  if (res.matches.length < res.fx.length){ const [h, a] = res.fx[res.matches.length]; return {k:"L", no:res.matches.length + 1, h, a, home:h}; }
+  const po = res.po, t = res.table.slice(0, 4).map(x => x.t);
+  if (!po.q1) return {k:"q1", no:"Q1", label:"Qualifier 1", h:t[0], a:t[1], home:null};
+  if (!po.el) return {k:"el", no:"EL", label:"Eliminator", h:t[2], a:t[3], home:null};
+  if (!po.q2) return {k:"q2", no:"Q2", label:"Qualifier 2", h:loserOf(po.q1), a:po.el[10], home:null};
+  if (!po.f) return {k:"f", no:"F", label:"Final", h:po.q1[10], a:po.q2[10], home:null};
+  return null;
+}
+function playNext(res){
+  const fx = nextFixture(res); if (!fx) return false;
+  const r = rng(hash(res.seed + ":" + fx.no)), ts = teamState(), M = {}, used = {};
+  for (const t of [fx.h, fx.a]){ const xi = xiFor(t); used[t] = xi.map(p => p.id); M[t] = teamMetrics(ts[t].ids, xi); }
+  const m = playMatch(r, fx.h, fx.a, fx.home, M, res.agg);
+  const row = [fx.no, fx.h, fx.a, m.f, m.r1, m.w1, m.s, m.r2, m.w2, m.b2, m.win, m.mg, m.pom];
+  if (fx.k === "L"){ res.matches.push(row); res.table = tableFrom(res.matches); }
+  else res.po[fx.k] = row;
+  res.last = {row, xi:used};
+  res.awards = awardsFrom(res.agg);
+  if (fx.k === "f"){ res.champ = m.win; res.runner = loserOf(row); }
+  return true;
+}
+const seasonHost = () => S.mode === "solo" || (S.isHost && S.mode === "live");
+function saveSeason(res){ res.at = now(); S.mySeason = res; B.set("season/result", res); changed("season"); }
+function startSeason(){
+  if (phase() !== "done"){ toast("Finish the auction first, then play the season", "bad"); return; }
+  if (!seasonHost()){ toast("Only the host can start the season", "bad"); return; }
+  saveSeason(seasonNew());
+  setTimeout(() => { const el = document.querySelector(".nextm"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+}
+function playMatches(n){
+  const cur = seasonResult();
+  if (!seasonHost() || !isLiveSeason(cur) || cur.champ) return;
+  const res = JSON.parse(JSON.stringify(cur));
+  let played = 0;
+  while (played < n && playNext(res)) played++;
+  if (!played) return;
+  saveSeason(res);
+  if (res.champ) toast(`${T[res.champ].name} are the champions!`, "good");
+}
+/* "to the end": the rest of the league, then the playoffs one press later */
+function playToEnd(){
+  const cur = seasonResult(); if (!isLiveSeason(cur)) return;
+  const left = cur.matches.length < cur.fx.length ? cur.fx.length - cur.matches.length : 4;
+  playMatches(left);
+}
+
+/* ---------- views ---------- */
+function xiEditorHTML(tid){
+  const ts = teamState()[tid], ids = editXI(tid), sel = new Set(ids), ps = ids.map(id => P[id]), chk = xiCheck(ps, xiNeed(tid));
+  const order = {WK:0, BAT:1, AR:2, BOWL:3};
+  const squad = ts.ids.map(id => P[id]).filter(Boolean).sort((a, b) => order[a.r] - order[b.r] || b.ov - a.ov);
+  const pill = (ok, txt) => `<span class="xi-c ${ok ? "ok" : "bad"}">${txt}</span>`;
+  const status = chk.ok ? `<p class="xi-ok">✓ Ready. This XI plays every match until you change it.</p>` :
+    `<p class="xi-bad">${chk.errs.map(esc).join(" · ")}. Until your XI is complete, the computer's best XI plays for you.</p>`;
+  return `<div class="gp xi" id="xiBox"><div class="gp-h">Your playing XI · ${esc(T[tid].name)}<small>Tap players to pick them</small></div><div class="gp-b">
+    <div class="xi-counts">${pill(chk.n === chk.need.n, `${chk.n}/${chk.need.n} players`)}${pill(chk.os <= 4, `${chk.os}/4 overseas`)}${pill(chk.wk >= chk.need.wk, `${chk.wk} keeper${chk.wk === 1 ? "" : "s"}`)}${pill(chk.bw >= chk.need.bw, `${chk.bw} bowlers (${chk.need.bw}+)`)}</div>
+    ${status}
+    <div class="xi-grid">${squad.map(p => `<button class="xi-p ${sel.has(p.id) ? "in" : ""}" data-act="xip" data-p="${p.id}"><i class="ck">${sel.has(p.id) ? "✓" : ""}</i><span class="rl ${p.r}">${p.r}</span><span class="nm">${esc(p.n)}${p.os ? '<span class="osm">OS</span>' : ""}</span><span class="st">${p.bat ? `<em>BAT ${p.bat}</em>` : ""}${p.bowl ? `<em>BOWL ${p.bowl}</em>` : ""}</span><b>${p.ov}</b></button>`).join("")}</div>
+    <div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="gbtn sm" data-act="xiauto"><span>Auto-pick best XI</span></button>
+      <span class="muted" style="font-size:12px">Batting order: ${battingOrder(ps).map((p, i) => `${i + 1}. ${esc(p.n)}`).join(" · ") || "–"}</span></div>
+  </div></div>`;
+}
+function xiStatusHTML(){
+  const humans = TIDS.filter(t => ownerOf(t));
+  if (!humans.length) return "";
+  return `<div class="gp"><div class="gp-h">Playing XIs<small>Computer teams play their best XI</small></div><div class="glist">${humans.map(t => {
+    const ok = !!chosenXI(t);
+    return `<div class="grow" style="text-transform:none">${badge(t, "sm")}<span class="nm">${esc(T[t].short)} · ${esc(ownerName(t))}</span><span class="v" style="color:${ok ? "var(--green)" : "var(--dim)"}">${ok ? "XI picked ✓" : "Best XI (auto)"}</span></div>`;
+  }).join("")}</div></div>`;
+}
+function xiListHTML(tid, ids){
+  const ps = (ids ? ids.map(id => P[id]).filter(Boolean) : xiFor(tid));
+  return `<ol class="xi-ol">${battingOrder(ps).map(p => `<li>${esc(p.n)}${p.os ? '<span class="osm">OS</span>' : ""}${p.r === "WK" ? ' <span class="muted">(wk)</span>' : ""}</li>`).join("")}</ol>`;
+}
+function nextMatchHTML(res){
+  const fx = nextFixture(res); if (!fx) return "";
+  const mine = myTeam(), host = seasonHost();
+  const side = t => `<div class="nm-side">${crest(t, 74)}<b>${esc(T[t].name)}</b><span class="muted">${ownerOf(t) ? (t === mine ? "You" : esc(ownerName(t))) : "Computer"}${chosenXI(t) ? " · picked XI" : " · best XI"}</span>${xiListHTML(t)}</div>`;
+  const left = res.fx.length - res.matches.length;
+  return `<div class="gp nextm"><div class="gp-h">${fx.k === "L" ? `Match ${fx.no} of ${res.fx.length}` : esc(fx.label)}<small>${fx.k === "L" ? `at ${esc(T[fx.home].short)}'s home ground` : "Playoffs"}</small></div>
+    <div class="nm-body">${side(fx.h)}<div class="nm-vs">VS</div>${side(fx.a)}</div>
+    ${mine && (fx.h === mine || fx.a === mine) ? `<p class="muted" style="text-align:center;margin:0 0 8px">You're playing. Change your XI below before the match starts.</p>` : ""}
+    <div class="row" style="justify-content:center;gap:8px;padding:0 10px 12px;flex-wrap:wrap">${host ?
+      `<button class="gbtn red skew" data-act="splay" data-n="1"><span>Play match</span></button>${fx.k === "L" && left > 1 ? `<button class="gbtn" data-act="splay" data-n="5"><span>Play next 5</span></button><button class="gbtn" data-act="send"><span>Play rest of league</span></button>` : fx.k !== "L" && fx.k !== "f" ? `<button class="gbtn" data-act="send"><span>Play all playoffs</span></button>` : ""}` :
+      '<span class="pill">Waiting for the host to play the match</span>'}</div></div>`;
+}
+function lastResultHTML(res){
+  if (!res.last) return "";
+  const [no, , , f, r1, w1, s, r2, w2, b2, win, mg, pom] = res.last.row;
+  const sc = (r, w, b) => `${r}/${w}${b < 120 ? ` (${overs(b)})` : ""}`;
+  const mine = myTeam(), mineIn = mine && (f === mine || s === mine);
+  return `<div class="gp lastm ${mineIn ? (win === mine ? "won" : "lost") : ""}"><div class="gp-h">Last result · ${typeof no === "number" ? `Match ${no}` : esc(no)}</div>
+    <div class="lm-body"><div>${badge(f, "sm")} <b>${esc(T[f].short)}</b> ${sc(r1, w1, 120)}</div><div>${badge(s, "sm")} <b>${esc(T[s].short)}</b> ${sc(r2, w2, b2)}</div>
+    <p><b>${esc(T[win].name)}</b> won by ${esc(mg)}${pom && P[pom] ? ` · Player of the match: ${esc(P[pom].n)}` : ""}${mineIn ? (win === mine ? " · Your win!" : " · Hard luck") : ""}</p></div></div>`;
+}
+
+/* ================= BACKGROUND MUSIC =================
+   An original stadium-style loop made in code with the Web Audio API (no music files): kick and clap,
+   a dhol-style groove, bass and a plucked melody over Am - F - C - G. Off until the player turns it on;
+   the choice is remembered on this device. Browsers only allow sound after a tap, so a remembered
+   "on" starts at the first tap on the page. */
+const MUSIC = {ctx:null, on:false, timer:null, step:0, next:0, out:null, noise:null, fx:null};
+const BPM = 112, STEP = 60 / BPM / 4, LOOP = 64;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]];   /* Am F C G */
+const ROOTS = [33, 29, 36, 31];
+const HOOK = [76, null, 74, 72, null, 72, 74, null, 76, null, 79, null, 76, 74, 72, null];   /* 16 steps, every other bar */
+function musicPref(){ try { return localStorage.getItem("maa_music") === "on"; } catch (e){ return false; } }
+function setMusicPref(on){ try { localStorage.setItem("maa_music", on ? "on" : "off"); } catch (e){} }
+function musicInit(){
+  if (MUSIC.ctx) return true;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  const ctx = new AC(), out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+  out.gain.value = 0.22; out.connect(comp); comp.connect(ctx.destination);
+  const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const delay = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+  delay.delayTime.value = STEP * 3; fb.gain.value = 0.28; wet.gain.value = 0.35;
+  delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(out);
+  Object.assign(MUSIC, {ctx, out, noise:buf, fx:delay});
+  return true;
+}
+function env(g, t, peak, dur){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+function tone(type, f0, f1, t, peak, dur, dest, filt){
+  const c = MUSIC.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.8);
+  env(g, t, peak, dur);
+  if (filt){ const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filt; o.connect(f); f.connect(g); } else o.connect(g);
+  g.connect(dest || MUSIC.out); o.start(t); o.stop(t + dur + 0.05);
+  return g;
+}
+function hiss(t, peak, dur, type, freq){
+  const c = MUSIC.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = MUSIC.noise; f.type = type; f.frequency.value = freq; env(g, t, peak, dur);
+  s.connect(f); f.connect(g); g.connect(MUSIC.out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
+function playStep(i, t){
+  const bar = Math.floor(i / 16), s = i % 16, ch = CHORDS[bar], root = ROOTS[bar];
+  if (s === 0 || s === 8 || (s === 11 && bar % 2)) tone("sine", 150, 45, t, 0.9, 0.28);              /* kick */
+  if (s === 4 || s === 12) hiss(t, 0.45, 0.14, "bandpass", 1600);                                    /* clap */
+  if (s % 2 === 1) hiss(t, s % 4 === 3 ? 0.16 : 0.09, 0.04, "highpass", 7500);                        /* hi-hat */
+  if ([0, 3, 6, 10, 13].includes(s)) tone("sine", 118, 72, t, 0.5, 0.2);                              /* dhol bass side */
+  if ([2, 7, 9, 14, 15].includes(s)) tone("triangle", 430, 390, t, 0.16, 0.07);                       /* dhol treble side */
+  if ([0, 3, 6, 8, 10, 14].includes(s)) tone("sawtooth", mtof(root + (s === 10 ? 12 : 0)), 0, t, 0.28, 0.2, null, 520);   /* bass */
+  if (s % 2 === 0){                                                                                    /* plucked arpeggio */
+    const n = ch[[0, 1, 2, 1, 2, 0, 1, 2][s / 2]] + 12;
+    const g = tone("triangle", mtof(n), 0, t, 0.07, 0.22); g.connect(MUSIC.fx);
+  }
+  if (bar % 2 === 1 && HOOK[s]){ const g = tone("square", mtof(HOOK[s]), 0, t, 0.045, 0.24, null, 2400); g.connect(MUSIC.fx); }   /* hook */
+  if (s === 0) for (const n of ch) tone("sine", mtof(n), 0, t, 0.035, STEP * 15);                    /* soft pad */
+}
+function musicTick(){
+  if (!MUSIC.on || !MUSIC.ctx) return;
+  const ahead = MUSIC.ctx.currentTime + 0.15;
+  while (MUSIC.next < ahead){ playStep(MUSIC.step, MUSIC.next); MUSIC.next += STEP; MUSIC.step = (MUSIC.step + 1) % LOOP; }
+}
+function musicStart(){
+  if (!musicInit()) { toast("This browser can't play the music", "bad"); return; }
+  MUSIC.ctx.resume();
+  MUSIC.on = true; MUSIC.step = 0; MUSIC.next = MUSIC.ctx.currentTime + 0.08;
+  if (!MUSIC.timer) MUSIC.timer = setInterval(musicTick, 25);
+  renderMusicBtn();
+}
+function musicStop(){
+  MUSIC.on = false; clearInterval(MUSIC.timer); MUSIC.timer = null;
+  if (MUSIC.ctx) MUSIC.ctx.suspend();
+  renderMusicBtn();
+}
+function toggleMusic(){ if (MUSIC.on){ musicStop(); setMusicPref(false); } else { musicStart(); setMusicPref(true); } }
+function renderMusicBtn(){
+  const b = document.getElementById("musicBtn"); if (!b) return;
+  b.classList.toggle("on", MUSIC.on);
+  b.innerHTML = MUSIC.on ? "♫ Music on" : "♪ Music off";
+  b.setAttribute("aria-pressed", MUSIC.on ? "true" : "false");
+}
+/* remembered "on": start with the first tap, as browsers require */
+if (musicPref()){
+  const go = e => {
+    document.removeEventListener("pointerdown", go, true);
+    if (e.target && e.target.closest && e.target.closest("#musicBtn")) return;   /* that tap toggles it anyway */
+    if (!MUSIC.on && musicPref()) musicStart();
+  };
+  document.addEventListener("pointerdown", go, true);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!MUSIC.ctx || !MUSIC.on) return;
+  if (document.hidden) MUSIC.ctx.suspend();
+  else { MUSIC.ctx.resume(); MUSIC.next = Math.max(MUSIC.next, MUSIC.ctx.currentTime + 0.05); }
+});
+
 /* ================= MATCH & SEASON SIMULATOR ================= */
 function simInnings(r, att, def, home){
   const diff = att - def + (home ? 2.5 : 0);
@@ -2578,23 +2881,12 @@ function simulateSeason(squadIds, seed){
   return {seed, table, matches, po, champ:fin.win, runner:fin.win === fin.f ? fin.s : fin.f,
     awards:{orange:top(agg.runs, 5), purple:top(agg.wk, 5), mvp:top(mvp, 5), pom:top(agg.pom, 1)}, mvpAll:mvp};
 }
-function runSeason(){
-  if (phase() !== "done"){ toast("Finish the auction first, then play the season", "bad"); return; }
-  if (S.mode === "watch" || (S.mode === "live" && !S.isHost)){ toast("Only the host can run the season", "bad"); return; }
-  const ts = teamState(), sq = {}; TIDS.forEach(t => sq[t] = ts[t].ids);
-  const res = simulateSeason(sq, (Math.random() * 1e9) >>> 0);
-  delete res.mvpAll;
-  res.gen = gen(); res.at = now();
-  S.mySeason = res; B.set("season/result", res);
-  toast(`${T[res.champ].name} are the champions!`, "good");
-  changed();
-}
-
 /* ================= ANALYSER VIEW ================= */
 const mw = v => clamp((v - 30) / 65 * 100, 3, 100);
 function renderAnalyser(){
   const ts = teamState(), any = TIDS.some(t => ts[t].n);
-  const M = {}; TIDS.forEach(t => M[t] = teamMetrics(ts[t].ids));
+  /* after the auction, a team's picked playing XI counts instead of its best XI */
+  const M = {}; TIDS.forEach(t => M[t] = teamMetrics(ts[t].ids, phase() === "done" ? chosenXI(t) : null));
   if (!any){
     $("rankList").innerHTML = '<div class="empty">Rankings appear once players are bought.</div>';
     $("h2hBody").innerHTML = '<div class="empty">Pick two teams after the auction has started.</div>';
@@ -2626,25 +2918,31 @@ function renderAnalyser(){
   const ovrPts = sum(s.ids.map(id => P[id].ov));
   $("bdBody").innerHTML = metric("Batting", m.bat) + metric("Bowling", m.bowl) + metric("Powerplay", m.pp) + metric("Death overs", m.death) + metric("Spin", m.spin) + metric("Fielding", m.fld) + metric("Bench depth", m.depth) +
     `<div class="gp-b" style="margin:10px 0 6px;font-size:12px;color:#dbe6ff">Squad: ${s.roles.WK} WK (aim ${tgt.WK}) · ${s.roles.BAT} BAT (${tgt.BAT}) · ${s.roles.AR} AR (${tgt.AR}) · ${s.roles.BOWL} BOWL (${tgt.BOWL})${s.spent ? ` · ${(ovrPts / (s.spent / 100)).toFixed(1)} rating pts per crore` : ""}</div>` +
-    `<div class="gp-h" style="margin:8px 0;font-size:14px">Best XI · batting order</div><div class="glist">${battingOrder(m.xi).map((p, i) => `<div class="grow prow" style="text-transform:none;letter-spacing:0;grid-template-columns:20px 36px 1fr auto"><span class="v">${i + 1}</span><span class="rl ${p.r}">${p.r}</span><span class="nm">${esc(p.n)}${p.os ? '<span class="osm">OS</span>' : ""}</span><span class="v">${p.ov}</span></div>`).join("") || '<div class="empty">No players yet</div>'}</div>`;
+    `<div class="gp-h" style="margin:8px 0;font-size:14px">${phase() === "done" && chosenXI(t) ? "Picked playing XI" : "Best XI"} · batting order</div><div class="glist">${battingOrder(m.xi).map((p, i) => `<div class="grow prow" style="text-transform:none;letter-spacing:0;grid-template-columns:20px 36px 1fr auto"><span class="v">${i + 1}</span><span class="rl ${p.r}">${p.r}</span><span class="nm">${esc(p.n)}${p.os ? '<span class="osm">OS</span>' : ""}</span><span class="v">${p.ov}</span></div>`).join("") || '<div class="empty">No players yet</div>'}</div>`;
 }
 
 /* ================= SEASON VIEW ================= */
 const overs = b => b >= 120 ? "20" : `${Math.floor(b / 6)}.${b % 6}`;
 function renderSeason(){
-  const res = seasonResult(), ph = phase(), host = S.mode === "solo" || (S.isHost && S.mode === "live");
+  const res = seasonResult(), ph = phase(), host = seasonHost(), mine = myTeam();
   const btn = $("btnSim");
-  btn.hidden = !host || ph !== "done";
-  btn.innerHTML = `<span>${res ? "Re-simulate season" : "Simulate season"}</span>`;
-  btn.dataset.act = "sim";
+  btn.hidden = !host || ph !== "done" || !res;
+  btn.innerHTML = "<span>Start a new season</span>";
+  btn.dataset.act = "sreset";
   const body = $("seasonBody");
   if (!res){
-    const msg = ph !== "done" ? "The season starts once the auction is complete. Every team then plays every other team twice (90 league matches), the top four go to the playoffs, and one team lifts the trophy." :
-      host ? "Squads are locked. Press <b>Simulate season</b> to play all 90 league matches and the playoffs." : "Squads are locked. Waiting for the host to simulate the season.";
-    body.innerHTML = `<div class="gp" style="max-width:640px;margin:20px auto;text-align:center"><div class="gp-h">${ph === "done" ? "Ready to play" : "Not yet"}</div><div class="gp-b"><p style="color:#dbe6ff;margin:4px 0 14px">${msg}</p>
-      ${ph === "done" && host ? `<button class="gbtn red lg skew" data-act="sim"><span>Simulate season</span></button>` : ph !== "done" ? `<button class="gbtn" data-act="go" data-v="auction"><span>Go to auction</span></button>` : ""}</div></div>`;
+    if (ph !== "done"){
+      body.innerHTML = `<div class="gp" style="max-width:640px;margin:20px auto;text-align:center"><div class="gp-h">Not yet</div><div class="gp-b"><p style="color:#dbe6ff;margin:4px 0 14px">The season starts once the auction is complete. Each owner then picks a playing XI, every team plays every other team twice (90 league matches), the top four go to the playoffs, and one team lifts the trophy.</p><button class="gbtn" data-act="go" data-v="auction"><span>Go to auction</span></button></div></div>`;
+      return;
+    }
+    body.innerHTML = `<div class="gp" style="max-width:760px;margin:10px auto 12px;text-align:center"><div class="gp-h">Pick your XI, then start the season</div><div class="gp-b">
+      <p style="color:#dbe6ff;margin:4px 0 12px">${mine ? "Choose the 11 who play for you below. You can change them before any match." : "Owners pick their playing XIs here."} Teams without a picked XI play their best XI.
+      The season is played match by match: 90 league matches, then the playoffs.</p>
+      ${host ? '<button class="gbtn red lg skew" data-act="sstart"><span>Start the season</span></button>' : '<span class="pill">Waiting for the host to start the season</span>'}</div></div>
+      ${mine ? xiEditorHTML(mine) : ""}${xiStatusHTML()}`;
     return;
   }
+  if (isLiveSeason(res) && !res.champ){ body.innerHTML = liveSeasonHTML(res, mine); return; }
   const P_ = id => P[id] ? esc(P[id].n) : "–";
   const fin = res.po.f, finWin = fin[10], finLose = fin[10] === fin[3] ? fin[6] : fin[3];
   const own = ownerOf(res.champ);
@@ -2690,6 +2988,38 @@ function renderSeason(){
   <div class="gp" style="margin-top:12px"><div class="gp-h">All ${res.matches.length} league matches</div><div class="mts">${res.matches.map(mrow).join("")}</div></div>`;
 }
 
+
+function liveSeasonHTML(res, mine){
+  const P_ = id => P[id] ? esc(P[id].n) : "–";
+  const sc = (r, w, b) => `${r}/${w}${b < 120 ? ` (${overs(b)})` : ""}`;
+  const bk = (k, m) => {
+    if (!m) return `<div class="bk"><div class="k">${k}</div><div class="bk-t l"><span class="nm">To be decided</span></div></div>`;
+    const [, , , f, r1, w1, s, r2, w2, b2, win, mg] = m;
+    const row = (t, txt) => `<div class="bk-t ${t === win ? "" : "l"}">${badge(t, "sm")}<span class="nm">${esc(T[t].ab)}</span><b class="num">${txt}</b></div>`;
+    return `<div class="bk"><div class="k">${k}</div>${row(f, sc(r1, w1, 120))}${row(s, sc(r2, w2, b2))}<div class="mg">${esc(T[win].short)} won by ${esc(mg)}</div></div>`;
+  };
+  const recent = res.matches.slice(-8).reverse().map(m => {
+    const [no, , , f, r1, w1, s, r2, w2, b2, win, mg] = m;
+    return `<div class="mt"><span class="no">${no}</span><div class="s ${f === win ? "w" : "l"}">${badge(f, "sm")}<span>${esc(T[f].short)}</span><em>${sc(r1, w1, 120)}</em></div><div class="s ${s === win ? "w" : "l"}">${badge(s, "sm")}<span>${esc(T[s].short)}</span><em>${sc(r2, w2, b2)}</em></div><div class="res">${esc(T[win].short)} won by ${esc(mg)}</div></div>`;
+  }).join("");
+  const lead = (a, unit) => a && a[0] ? `<strong>${P_(a[0][0])}</strong><span>${a[0][1] && T[a[0][1]] ? esc(T[a[0][1]].short) + " · " : ""}${a[0][2]} ${unit}</span>` : "<span>–</span>";
+  return `${lastResultHTML(res)}${nextMatchHTML(res)}
+  <div class="ssn">
+    <div class="gp"><div class="gp-h">Points table<small>${res.matches.length} of ${res.fx.length} league matches played · top 4 qualify</small></div>
+      <table class="tbl"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th><th>Pts</th><th>Form</th></tr></thead><tbody>
+      ${res.table.map((x, i) => `<tr class="${i < 4 ? "q" : ""}"><td>${i + 1}</td><td><span class="tm">${badge(x.t, "sm")}${esc(T[x.t].short)}${x.t === mine ? ' <span class="pill you" style="font-size:8px;padding:0 4px">You</span>' : ""}</span></td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td>${x.nrr > 0 ? "+" : ""}${x.nrr.toFixed(3)}</td><td><b>${x.pts}</b></td><td><span class="form">${x.form.split("").map(c => `<i class="${c}">${c}</i>`).join("")}</span></td></tr>`).join("")}
+      </tbody></table></div>
+    <div class="col">
+      <div class="gp"><div class="gp-h">Race for the caps<small>So far</small></div><div class="awards" style="grid-template-columns:1fr 1fr">
+        <div class="award"><div class="k">Orange cap</div>${lead(res.awards.orange, "runs")}</div><div class="award"><div class="k">Purple cap</div>${lead(res.awards.purple, "wickets")}</div></div></div>
+      ${res.matches.length >= res.fx.length ? `<div class="gp"><div class="gp-h">Playoffs</div><div class="bracket">
+        <div class="col" style="gap:9px">${bk("Qualifier 1", res.po.q1)}${bk("Eliminator", res.po.el)}</div><div>${bk("Qualifier 2", res.po.q2)}</div><div>${bk("Final", res.po.f)}</div></div></div>` : ""}
+      ${recent ? `<div class="gp"><div class="gp-h">Latest results</div><div class="mts">${recent}</div></div>` : ""}
+    </div>
+  </div>
+  ${mine ? xiEditorHTML(mine) : ""}`;
+}
+
 /* ================= WIRING ================= */
 document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) go(b.dataset.v); });
 document.addEventListener("click", e => {
@@ -2713,7 +3043,16 @@ document.addEventListener("click", e => {
   else if (a === "retok") confirmRet();
   else if (a === "retgo") beginBidding();
   else if (a === "rtm") rtmAct(b.dataset.k, +b.dataset.a || 0);
-  else if (a === "sim") runSeason();
+  else if (a === "sim" || a === "sstart") startSeason();
+  else if (a === "splay") playMatches(+b.dataset.n || 1);
+  else if (a === "send") playToEnd();
+  else if (a === "xip") toggleXI(b.dataset.p);
+  else if (a === "xiauto") autoXI();
+  else if (a === "music") toggleMusic();
+  else if (a === "sreset"){
+    if (b.dataset.armed === "1"){ b.dataset.armed = ""; startSeason(); }
+    else { b.dataset.armed = "1"; const old = b.innerHTML; b.innerHTML = "<span>Tap again: wipe this season</span>"; setTimeout(() => { b.dataset.armed = ""; b.innerHTML = old; }, 3000); }
+  }
   else if (a === "mode"){ if (b.dataset.m === "multi" && S.standalone){ if (!S.roomCode) openRoomUI(); else { S.choosing = false; renderAll(); } } else setMode(b.dataset.m); }
   else if (a === "rcreate") createRoom();
   else if (a === "rjoin") joinRoom();

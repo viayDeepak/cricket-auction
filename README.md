@@ -9,7 +9,8 @@ A free, fan-made IPL-style mock auction game and season simulator that runs in t
 - Bid steps: ₹10 lakh up to ₹1 crore, ₹20 lakh up to ₹2 crore, ₹25 lakh up to ₹5 crore, then ₹50 lakh
 - Player pools by role and level, hammer calls (going once, going twice, sold)
 - Single player against nine computer teams, or private multiplayer rooms with friends; the host can make a player the auctioneer
-- Festival-edition team crests, a squad analyser and a full simulated season with playoffs and awards
+- Pick your playing XI, then play the season match by match (league, playoffs, awards); change your XI before any match
+- Festival-edition team crests, a squad analyser and optional background music
 
 Player ratings are game ratings made for this game, not official statistics.
 Not affiliated with the BCCI, the IPL or any franchise.
