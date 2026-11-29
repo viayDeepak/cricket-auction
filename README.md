@@ -1,13 +1,15 @@
-# Mega Auction Arena
+# Cricket Auction Arena
 
 A free, fan-made IPL-style mock auction game and season simulator that runs in the browser.
 
-**Play:** https://viaydeepak.github.io/auction-arena/
+**Play:** https://viaydeepak.github.io/cricket-auction/
 
-- Mega auction from scratch: ₹100 crore purse per team, 252 players who have played in the IPL since 2018
-- Player pools by role and level, hammer calls (going once, going twice, sold), retentions and RTM cards
-- Single player against nine computer teams, or multiplayer rooms with friends
-- Squad analyser and a full simulated season with playoffs and awards
+- Mega auction with a ₹120 crore purse per team and 307 players from the IPL 2025 and 2026 squads (last teams updated for the trades ahead of IPL 2027)
+- IPL retention prices (₹18, 14, 11, 18, 14 crore capped, ₹4 crore uncapped) and RTM cards
+- Bid steps: ₹10 lakh up to ₹1 crore, ₹20 lakh up to ₹2 crore, ₹25 lakh up to ₹5 crore, then ₹50 lakh
+- Player pools by role and level, hammer calls (going once, going twice, sold)
+- Single player against nine computer teams, or private multiplayer rooms with friends; the host can make a player the auctioneer
+- Festival-edition team crests, a squad analyser and a full simulated season with playoffs and awards
 
 Player ratings are game ratings made for this game, not official statistics.
 Not affiliated with the BCCI, the IPL or any franchise.

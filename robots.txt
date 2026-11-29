@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://viaydeepak.github.io/auction-arena/sitemap.xml
+Sitemap: https://viaydeepak.github.io/cricket-auction/sitemap.xml
